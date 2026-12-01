@@ -5,6 +5,280 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gitlost</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .schedule-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .schedule-tab {
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f7fafc;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .schedule-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .schedule-summary {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--light-blue);
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--navy);
+      line-height: 1.4;
+    }
+    .schedule-warning {
+      margin-top: 6px;
+      padding: 7px 10px;
+      background: #fff8e6;
+      border: 1px solid #f5d487;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #7a5200;
+      line-height: 1.4;
+    }
+    .day-header {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--blue);
+      padding: 10px 0 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .trip-event-meta {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .shifted-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #e9f4ff;
+      color: var(--blue);
+      border-radius: 4px;
+    }
+
+    /* ---------------- FULL ITINERARY MODAL ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 39, 68, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: min(820px, 100%);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(10, 25, 45, 0.25);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      background: #fbfdff;
+    }
+    .modal-header h2 {
+      font-size: 22px;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .print-btn {
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .close-modal-btn {
+      padding: 9px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .modal-overview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: var(--light-blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .modal-stat span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .modal-stat strong {
+      font-size: 16px;
+      color: var(--navy);
+    }
+    .modal-day-section {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .modal-day-banner {
+      background: #f4f8fc;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 14px;
+    }
+    .modal-day-banner span {
+      font-size: 12px;
+      color: var(--blue);
+    }
+    .modal-event-row {
+      display: grid;
+      grid-template-columns: 95px 1fr auto;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .modal-event-row:last-child {
+      border-bottom: 0;
+    }
+    .modal-event-time {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .modal-event-time small {
+      display: block;
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 3px;
+    }
+    .modal-event-details h4 {
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .modal-event-details p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .modal-event-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .modal-event-right strong {
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .ticket-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .ticket-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      .modal-overview {
+        grid-template-columns: 1fr;
+      }
+      .modal-event-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .modal-event-right {
+        text-align: left;
+        align-items: flex-start;
+      }
+    }
+
+    @media print {
+      body > *:not(#itineraryModal) {
+        display: none !important;
+      }
+      #itineraryModal {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+        padding: 0 !important;
+      }
+      #itineraryModal .modal-card {
+        box-shadow: none !important;
+        border: 0 !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+      #itineraryModal .modal-body {
+        overflow: visible !important;
+      }
+      #itineraryModal .modal-actions {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -86,10 +360,7 @@
         <a href="#">See All →</a>
       </div>
 
-      
       <div class="event-grid" id="eventGrid">
-
-        <!-- Ticketmaster API results will replace these empty pods -->
         <div class="event-placeholder">
           <div class="placeholder-image"></div>
           <div class="placeholder-body">
@@ -197,7 +468,6 @@
             </div>
           </div>
         </div>
-
       </div>
     </main>
 
@@ -238,13 +508,31 @@
       </div>
 
       <button class="optimize-btn" id="optimizeBtn">✦ Optimize Itinerary</button>
-      <button class="view-btn">▣ View Full Itinerary</button>
+      <button class="view-btn" id="viewFullBtn">▣ View Full Itinerary</button>
+      <div id="scheduleOptionsContainer"></div>
       <p class="optimize-status" id="optimizeStatus"></p>
 
       <div class="quote-box">
         “Collect moments, not just destinations.”
       </div>
     </aside>
+  </div>
+
+  <!-- Full Itinerary Modal -->
+  <div class="modal-backdrop" id="itineraryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Full Trip Itinerary</h2>
+          <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="print-btn" id="printItineraryBtn">🖨 Print / Save PDF</button>
+          <button type="button" class="close-modal-btn" id="closeModalBtn">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
   </div>
 
   <footer>
@@ -261,7 +549,7 @@
   </footer>
 
   <script>
-    const API_URL = "http://localhost:5000/api/events";
+    const API_BASE = "http://localhost:5000/api";
     const destinationInput = document.getElementById("destinationInput");
     const eventType = document.getElementById("eventType");
     const eventDate = document.getElementById("eventDate");
@@ -273,20 +561,69 @@
     const tripCount = document.getElementById("tripCount");
     const tripTotal = document.getElementById("tripTotal");
     const optimizeBtn = document.getElementById("optimizeBtn");
+    const viewFullBtn = document.getElementById("viewFullBtn");
     const optimizeStatus = document.getElementById("optimizeStatus");
+    const scheduleOptionsContainer = document.getElementById("scheduleOptionsContainer");
+
+    const itineraryModal = document.getElementById("itineraryModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const printItineraryBtn = document.getElementById("printItineraryBtn");
+
     const selectedEvents = new Map();
     let lastResults = [];
+    let scheduleOptions = [];
+    let activeOptionId = null;
+
+    function formatDisplayTime(timeStr) {
+      if (!timeStr) return "Time TBA";
+      const [hStr, mStr] = timeStr.split(":");
+      const h = Number(hStr);
+      if (!Number.isFinite(h)) return "Time TBA";
+      const suffix = h >= 12 ? "PM" : "AM";
+      const hour12 = h % 12 || 12;
+      return `${hour12}:${mStr || "00"} ${suffix}`;
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return "Date TBA";
+      const [y, m, d] = dateStr.split("-");
+      if (!y || !m || !d) return dateStr;
+      const monthName = new Date(Date.UTC(Number(y), Number(m) - 1, 1))
+        .toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+      return `${monthName} ${Number(d)}`;
+    }
+
+    function formatFullDate(dateStr) {
+      if (!dateStr) return "Date TBA";
+      const [y, m, d] = dateStr.split("-");
+      if (!y || !m || !d) return dateStr;
+      return new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)))
+        .toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC"
+        });
+    }
 
     function formatTicketmasterEvents(events) {
       return events.map(event => {
         const venue = event._embedded?.venues?.[0] || {};
         const date = event.dates?.start?.localDate || "";
+        const time = event.dates?.start?.localTime || "";
         const [year, month, day] = date.split("-");
         const monthName = month ? new Date(Date.UTC(Number(year), Number(month) - 1, 1))
           .toLocaleString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase() : "";
         const prices = event.priceRanges || [];
         const minPrice = prices.length ? Math.min(...prices.map(p => p.min).filter(Number.isFinite)) : null;
         const segment = event.classifications?.[0]?.segment?.name || "";
+        const lat = venue.location?.latitude ? Number(venue.location.latitude) : null;
+        const lon = venue.location?.longitude ? Number(venue.location.longitude) : null;
+
         return {
           id: event.id,
           name: event.name || "Unnamed event",
@@ -294,8 +631,12 @@
           month: monthName,
           day: day || "",
           date,
+          time,
+          displayTime: formatDisplayTime(time),
           venue: venue.name || "Venue unavailable",
           location: [venue.city?.name, venue.state?.stateCode || venue.country?.countryCode].filter(Boolean).join(", "),
+          lat: Number.isFinite(lat) ? lat : null,
+          lon: Number.isFinite(lon) ? lon : null,
           price: Number.isFinite(minPrice) ? minPrice : null,
           currency: prices[0]?.currency || "USD",
           category: segment === "Music" ? "concerts" : segment === "Sports" ? "sports" :
@@ -306,7 +647,7 @@
     }
 
     async function fetchEvents(city, type = "all") {
-      const url = new URL(API_URL);
+      const url = new URL(`${API_BASE}/events`);
       url.searchParams.set("city", city);
       url.searchParams.set("type", type);
       const response = await fetch(url);
@@ -341,7 +682,6 @@
       events.forEach(event => {
         const card = document.createElement("article");
         card.className = "event-card";
-        // Text from the API is assigned via textContent rather than HTML interpolation.
         const photo = document.createElement("img");
         photo.className = "event-photo";
         photo.alt = event.name;
@@ -364,7 +704,7 @@
         const h3 = document.createElement("h3");
         h3.textContent = event.name;
         const venue = document.createElement("p");
-        venue.textContent = `⌖ ${event.venue}`;
+        venue.textContent = `⌖ ${event.venue} • ${event.displayTime}`;
         const location = document.createElement("p");
         location.textContent = `⌖ ${event.location}`;
         title.append(h3, venue, location);
@@ -381,6 +721,7 @@
         addButton.disabled = selectedEvents.has(event.id);
         addButton.addEventListener("click", () => {
           selectedEvents.set(event.id, event);
+          clearOptimizationState();
           addButton.textContent = "Added";
           addButton.disabled = true;
           renderTrip();
@@ -392,69 +733,310 @@
       });
     }
 
-    function renderTrip() {
-      // Any earlier "Itinerary sorted" message is stale once the trip
-      // changes again (an event added, removed, or cleared).
+    function clearOptimizationState() {
+      scheduleOptions = [];
+      activeOptionId = null;
+      scheduleOptionsContainer.replaceChildren();
       optimizeStatus.textContent = "";
+    }
 
+    function createTripRow(event, scheduledMeta = null) {
+      const item = document.createElement("div");
+      item.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ddd";
+
+      const info = document.createElement("div");
+      const label = document.createElement("span");
+      label.style.fontWeight = "600";
+      label.style.fontSize = "13px";
+      label.textContent = event.name;
+
+      if (scheduledMeta?.dateShifted) {
+        const badge = document.createElement("span");
+        badge.className = "shifted-badge";
+        badge.textContent = `Moved from ${formatShortDate(event.date)}`;
+        label.appendChild(badge);
+      }
+
+      const meta = document.createElement("span");
+      meta.className = "trip-event-meta";
+      const distText = scheduledMeta?.distanceFromPrevMiles !== null && scheduledMeta?.distanceFromPrevMiles !== undefined
+        ? ` • ${scheduledMeta.distanceFromPrevMiles} mi from prev`
+        : "";
+      meta.textContent = `${formatShortDate(scheduledMeta?.scheduledDate || event.date)} • ${event.displayTime} • ${event.venue}${distText}`;
+
+      info.append(label, meta);
+
+      const remove = document.createElement("button");
+      remove.textContent = "Remove";
+      remove.addEventListener("click", () => {
+        selectedEvents.delete(event.id);
+        clearOptimizationState();
+        renderTrip();
+        renderEvents(lastResults);
+      });
+
+      item.append(info, remove);
+      return item;
+    }
+
+    function renderTrip() {
       tripItems.replaceChildren();
+
       if (!selectedEvents.size) {
         const empty = document.createElement("p");
         empty.textContent = "No events added yet.";
         empty.style.padding = "24px 0";
+        empty.style.color = "#7b8998";
+        empty.style.fontSize = "13px";
         tripItems.appendChild(empty);
-      }
-      for (const event of selectedEvents.values()) {
-        const item = document.createElement("div");
-        item.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ddd";
-        const label = document.createElement("span");
-        label.textContent = `${event.month} ${event.day} — ${event.name}`;
-        const remove = document.createElement("button");
-        remove.textContent = "Remove";
-        remove.addEventListener("click", () => {
-          selectedEvents.delete(event.id);
-          renderTrip();
-          renderEvents(lastResults);
+      } else if (activeOptionId && scheduleOptions.length) {
+        const chosen = scheduleOptions.find(opt => opt.id === activeOptionId) || scheduleOptions[0];
+        chosen.days.forEach(day => {
+          const dayHeader = document.createElement("div");
+          dayHeader.className = "day-header";
+          dayHeader.textContent = `Day ${day.dayNumber} — ${formatShortDate(day.date)}`;
+          tripItems.appendChild(dayHeader);
+
+          day.events.forEach(ev => {
+            tripItems.appendChild(createTripRow(ev, ev));
+          });
         });
-        item.append(label, remove);
-        tripItems.appendChild(item);
+      } else {
+        for (const event of selectedEvents.values()) {
+          tripItems.appendChild(createTripRow(event));
+        }
       }
+
       tripCount.textContent = selectedEvents.size;
       const knownTotal = [...selectedEvents.values()].reduce((sum, event) => sum + (event.price ?? 0), 0);
       const missingPrices = [...selectedEvents.values()].some(event => event.price === null);
       tripTotal.textContent = `$${knownTotal.toFixed(2)}${missingPrices ? "+" : ""}`;
     }
 
-    // "Optimizing" an itinerary, for now, means putting its events in
-    // chronological order so the trip reads as an actual day-by-day plan
-    // instead of the order things happened to be added in. Events with
-    // no known date (Ticketmaster occasionally omits one) sort to the end
-    // rather than being dropped.
-    function optimizeItinerary() {
+    function renderScheduleOptions() {
+      scheduleOptionsContainer.replaceChildren();
+      if (!scheduleOptions.length) return;
+
+      const tabs = document.createElement("div");
+      tabs.className = "schedule-tabs";
+
+      scheduleOptions.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `schedule-tab${opt.id === activeOptionId ? " active" : ""}`;
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          activeOptionId = opt.id;
+          renderScheduleOptions();
+          renderTrip();
+        });
+        tabs.appendChild(btn);
+      });
+
+      scheduleOptionsContainer.appendChild(tabs);
+
+      const activeOpt = scheduleOptions.find(o => o.id === activeOptionId);
+      if (activeOpt) {
+        const summary = document.createElement("div");
+        summary.className = "schedule-summary";
+        summary.textContent = `${activeOpt.description} (${activeOpt.days.length} day${activeOpt.days.length === 1 ? "" : "s"})`;
+        scheduleOptionsContainer.appendChild(summary);
+
+        activeOpt.warnings.forEach(warn => {
+          const warnBox = document.createElement("div");
+          warnBox.className = "schedule-warning";
+          warnBox.textContent = `⚠ ${warn}`;
+          scheduleOptionsContainer.appendChild(warnBox);
+        });
+      }
+    }
+
+    function buildModalDayCard(dayLabel, dateLabel, events) {
+      const section = document.createElement("section");
+      section.className = "modal-day-section";
+
+      const banner = document.createElement("div");
+      banner.className = "modal-day-banner";
+      const left = document.createElement("div");
+      left.textContent = dayLabel;
+      const right = document.createElement("span");
+      right.textContent = dateLabel;
+      banner.append(left, right);
+      section.appendChild(banner);
+
+      events.forEach(ev => {
+        const row = document.createElement("div");
+        row.className = "modal-event-row";
+
+        const timeCol = document.createElement("div");
+        timeCol.className = "modal-event-time";
+        timeCol.textContent = ev.displayTime || formatDisplayTime(ev.time);
+        if (ev.distanceFromPrevMiles !== null && ev.distanceFromPrevMiles !== undefined) {
+          const dist = document.createElement("small");
+          dist.textContent = `${ev.distanceFromPrevMiles} mi from prev`;
+          timeCol.appendChild(dist);
+        }
+
+        const detailCol = document.createElement("div");
+        detailCol.className = "modal-event-details";
+        const h4 = document.createElement("h4");
+        h4.textContent = ev.name;
+        if (ev.dateShifted) {
+          const badge = document.createElement("span");
+          badge.className = "shifted-badge";
+          badge.textContent = `Original date: ${formatShortDate(ev.date)}`;
+          h4.appendChild(badge);
+        }
+        const venueLine = document.createElement("p");
+        venueLine.textContent = `${ev.venue}${ev.location ? ` • ${ev.location}` : ""}`;
+        detailCol.append(h4, venueLine);
+
+        const rightCol = document.createElement("div");
+        rightCol.className = "modal-event-right";
+        const priceEl = document.createElement("strong");
+        priceEl.textContent = priceLabel(ev);
+        rightCol.appendChild(priceEl);
+
+        if (ev.url) {
+          const link = document.createElement("a");
+          link.className = "ticket-link";
+          link.href = ev.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Tickets →";
+          rightCol.appendChild(link);
+        }
+
+        row.append(timeCol, detailCol, rightCol);
+        section.appendChild(row);
+      });
+
+      return section;
+    }
+
+    function openFullItineraryModal() {
       if (selectedEvents.size === 0) {
         optimizeStatus.textContent = "Add some events to your trip first.";
         return;
       }
 
-      if (selectedEvents.size === 1) {
-        optimizeStatus.textContent = "Only one event in your trip — nothing to reorder.";
+      const city = tripDestination.textContent !== "Choose a destination"
+        ? tripDestination.textContent
+        : "Your Destination";
+
+      const chosenOption = activeOptionId && scheduleOptions.length
+        ? scheduleOptions.find(opt => opt.id === activeOptionId)
+        : null;
+
+      modalTitle.textContent = `${city} — Full Itinerary`;
+      modalSubtitle.textContent = chosenOption
+        ? `${chosenOption.label} Pace • ${chosenOption.description}`
+        : "Unoptimized selection order — click Optimize Itinerary to compare pacing styles.";
+
+      modalBody.replaceChildren();
+
+      // Overview strip
+      const overview = document.createElement("div");
+      overview.className = "modal-overview";
+
+      const daysStat = document.createElement("div");
+      daysStat.className = "modal-stat";
+      daysStat.innerHTML = `<span>Schedule Length</span><strong>${chosenOption ? `${chosenOption.days.length} Day${chosenOption.days.length === 1 ? "" : "s"}` : "Custom"}</strong>`;
+
+      const eventsStat = document.createElement("div");
+      eventsStat.className = "modal-stat";
+      eventsStat.innerHTML = `<span>Total Events</span><strong>${selectedEvents.size} Event${selectedEvents.size === 1 ? "" : "s"}</strong>`;
+
+      const totalStat = document.createElement("div");
+      totalStat.className = "modal-stat";
+      const totalLabel = document.createElement("span");
+      totalLabel.textContent = "Estimated Ticket Total";
+      const totalVal = document.createElement("strong");
+      totalVal.textContent = tripTotal.textContent;
+      totalStat.append(totalLabel, totalVal);
+
+      overview.append(daysStat, eventsStat, totalStat);
+      modalBody.appendChild(overview);
+
+      if (chosenOption) {
+        chosenOption.warnings.forEach(warn => {
+          const warnBox = document.createElement("div");
+          warnBox.className = "schedule-warning";
+          warnBox.textContent = `⚠ ${warn}`;
+          modalBody.appendChild(warnBox);
+        });
+
+        chosenOption.days.forEach(day => {
+          modalBody.appendChild(
+            buildModalDayCard(`Day ${day.dayNumber}`, formatFullDate(day.date), day.events)
+          );
+        });
+      } else {
+        const grouped = new Map();
+        for (const ev of selectedEvents.values()) {
+          const key = ev.date || "Date TBA";
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(ev);
+        }
+        let dayNum = 1;
+        for (const [dateKey, evList] of grouped.entries()) {
+          modalBody.appendChild(
+            buildModalDayCard(`Day ${dayNum++}`, formatFullDate(dateKey), evList)
+          );
+        }
+      }
+
+      itineraryModal.classList.add("open");
+    }
+
+    function closeFullItineraryModal() {
+      itineraryModal.classList.remove("open");
+    }
+
+    viewFullBtn.addEventListener("click", openFullItineraryModal);
+    closeModalBtn.addEventListener("click", closeFullItineraryModal);
+    printItineraryBtn.addEventListener("click", () => window.print());
+    itineraryModal.addEventListener("click", event => {
+      if (event.target === itineraryModal) closeFullItineraryModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && itineraryModal.classList.contains("open")) {
+        closeFullItineraryModal();
+      }
+    });
+
+    async function optimizeItinerary() {
+      if (selectedEvents.size === 0) {
+        optimizeStatus.textContent = "Add some events to your trip first.";
         return;
       }
 
-      const sortedEntries = [...selectedEvents.entries()].sort((a, b) => {
-        const dateA = a[1].date;
-        const dateB = b[1].date;
-        if (!dateA && !dateB) return 0;
-        if (!dateA) return 1;
-        if (!dateB) return -1;
-        return dateA.localeCompare(dateB);
-      });
+      optimizeBtn.disabled = true;
+      optimizeStatus.textContent = "Building 3 schedule options...";
 
-      selectedEvents.clear();
-      sortedEntries.forEach(([id, event]) => selectedEvents.set(id, event));
+      try {
+        const response = await fetch(`${API_BASE}/optimize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ events: [...selectedEvents.values()] })
+        });
 
-      renderTrip();
-      optimizeStatus.textContent = "Itinerary sorted by date.";
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to optimize itinerary");
+        }
+
+        scheduleOptions = data.options || [];
+        activeOptionId = scheduleOptions[1]?.id || scheduleOptions[0]?.id || null;
+        optimizeStatus.textContent = "Choose a pacing style above:";
+        renderScheduleOptions();
+        renderTrip();
+      } catch (err) {
+        console.error("Optimize failed:", err);
+        optimizeStatus.textContent = `Unable to build schedule: ${err.message}`;
+      } finally {
+        optimizeBtn.disabled = false;
+      }
     }
 
     optimizeBtn.addEventListener("click", optimizeItinerary);
@@ -472,8 +1054,6 @@
       try {
         const rawEvents = await fetchEvents(city, eventType.value);
         lastResults = formatTicketmasterEvents(rawEvents);
-        // The date field filters the 20 events returned by the backend.
-        // For full date-based searches, add a date parameter to Flask/Ticketmaster.
         if (eventDate.value) lastResults = lastResults.filter(event => event.date === eventDate.value);
         renderEvents(lastResults);
       } catch (error) {
@@ -493,30 +1073,22 @@
         filterButtons.forEach(b => b.classList.remove("active"));
         button.classList.add("active");
         const category = button.dataset.filter;
-        // Unsupported Ticketmaster categories are not mapped by the current backend.
         eventType.value = [...eventType.options].some(o => o.value === category) ? category : "all";
         if (destinationInput.value.trim()) searchEvents();
       });
     });
     document.getElementById("clearTrip").addEventListener("click", () => {
       selectedEvents.clear();
+      clearOptimizationState();
       renderTrip();
       renderEvents(lastResults);
     });
-    // Automatically search using the city from index.html
+
     const urlParams = new URLSearchParams(window.location.search);
-
-    // Retrieve the city from the URL
     const cityFromLanding = urlParams.get("city");
-
-    // Check if a city was provided
     if (cityFromLanding && cityFromLanding.trim() !== "") {
-
-        // Put the city into the destination filter
-        destinationInput.value = cityFromLanding.trim();
-
-        // Automatically search Ticketmaster
-        searchEvents();
+      destinationInput.value = cityFromLanding.trim();
+      searchEvents();
     }
   </script>
 </body>
