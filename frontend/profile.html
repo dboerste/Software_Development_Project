@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gitlost | My Profile</title>
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="logo-mark"><span class="sun"></span></div>
+      <div class="brand-text"><h1>Gitlost</h1><span>Find Events. Plan Adventures.</span></div>
+    </a>
+    <nav>
+      <a href="homepage.html">Home</a>
+      <a href="homepage.html#events">Explore</a>
+      <a href="homepage.html#trip">My Trips</a>
+	  <a href = "itinerary.html"> Calender</a>
+      <a href="profile.html" class="active">Profile</a>
+    </nav>
+    <div class="header-actions nav-user">
+      <button class="logout-btn" id="logoutBtn" type="button">Log Out</button>
+      <a class="avatar" id="headerAvatar" href="profile.html" style="text-decoration:none" aria-label="Your profile">··</a>
+    </div>
+  </header>
+
+  <section class="profile-hero">
+    <div class="profile-id">
+      <div class="avatar-lg" id="heroAvatar">··</div>
+      <div>
+        <h2 id="heroName">Loading…</h2>
+        <p id="heroEmail"></p>
+        <div class="chip-row" id="heroChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-shell profile-shell">
+    <main class="main-content">
+
+      <!-- Personal details -->
+      <section class="panel">
+        <h3>Personal Details</h3>
+        <p class="panel-sub">This is how you appear in Gitlost. Your email is your login and can't be changed here.</p>
+        <form id="detailsForm" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="pName">Full name</label>
+              <input id="pName" type="text" autocomplete="name">
+              <div class="field-error"></div>
+            </div>
+            <div class="field">
+              <label for="pEmail">Email</label>
+              <input id="pEmail" type="email" readonly>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pCity">Home city</label>
+            <input id="pCity" type="text" autocomplete="address-level2" placeholder="e.g. Nashville">
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="pBio">About you</label>
+            <textarea id="pBio" maxlength="160" placeholder="What kind of adventures are you after?"></textarea>
+            <div class="field-hint"><span>Shown on your profile only.</span><span id="bioCount">0/160</span></div>
+          </div>
+
+          <label style="display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">Favorite event types</label>
+          <div class="interest-grid" id="interests">
+            <button type="button" class="filter" data-interest="Concerts">♫ Concerts</button>
+            <button type="button" class="filter" data-interest="Sports">🏆 Sports</button>
+            <button type="button" class="filter" data-interest="Festivals">✦ Festivals</button>
+            <button type="button" class="filter" data-interest="Arts & Culture">▣ Arts & Culture</button>
+            <button type="button" class="filter" data-interest="Food & Drink">♨ Food & Drink</button>
+            <button type="button" class="filter" data-interest="Outdoors">△ Outdoors</button>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Save Changes</button>
+            <span class="save-status" id="detailsStatus" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Trips -->
+      <section class="panel">
+        <div class="section-heading" style="margin-bottom:4px">
+          <h3>🗺 My Trips</h3>
+          <div class="actions">
+            <a class="btn btn-outline btn-sm" href="itinerary.html">📅 View Calendar</a>
+            <a href="homepage.html">Plan a trip →</a>
+          </div>
+        </div>
+        <p class="panel-sub">Itineraries you've saved to your account.</p>
+        <ul class="trip-list" id="tripList"></ul>
+      </section>
+
+      <!-- Password -->
+      <section class="panel">
+        <h3>Change Password</h3>
+        <p class="panel-sub">Choose at least 8 characters.</p>
+        <form id="passwordForm" novalidate>
+          <div class="field">
+            <label for="curPw">Current password</label>
+            <input id="curPw" type="password" autocomplete="current-password">
+            <div class="field-error"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newPw">New password</label>
+              <input id="newPw" type="password" autocomplete="new-password">
+              <div class="field-error"></div>
+            </div>
+            <div class="field">
+              <label for="newPw2">Confirm new password</label>
+              <input id="newPw2" type="password" autocomplete="new-password">
+              <div class="field-error"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-outline" type="submit">Update Password</button>
+            <span class="save-status" id="pwStatus" role="status"></span>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <aside>
+      <div class="side-stack">
+        <section class="panel">
+          <h3>Account Overview</h3>
+          <p class="panel-sub">A snapshot of your activity.</p>
+          <div class="stat-grid">
+            <div class="stat"><strong id="statTrips">0</strong><span>Saved trips</span></div>
+            <div class="stat"><strong id="statEvents">0</strong><span>Events planned</span></div>
+            <div class="stat"><strong id="statLogins">1</strong><span>Logins</span></div>
+            <div class="stat"><strong id="statDays">0</strong><span>Days a member</span></div>
+          </div>
+          <ul class="detail-list">
+            <li><span>Member since</span><strong id="dJoined">—</strong></li>
+            <li><span>Last login</span><strong id="dLast">—</strong></li>
+            <li><span>Home city</span><strong id="dCity">—</strong></li>
+            <li><span>Account ID</span><strong id="dId">—</strong></li>
+          </ul>
+          <div class="quote-box">“Collect moments, not just destinations.”</div>
+        </section>
+
+        <section class="panel">
+          <h3>Account Actions</h3>
+          <p class="panel-sub">Log out of this device or remove your account.</p>
+          <div class="actions" style="flex-direction:column;align-items:stretch">
+            <button class="btn btn-outline" id="logoutBtn2" type="button">Log Out</button>
+            <button class="btn btn-danger" id="deleteBtn" type="button">Delete Account</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <div><strong>Gitlost</strong> &nbsp; Explore. Plan. Experience.</div>
+    <div class="footer-links"><span>About</span><span>Contact</span><span>Privacy</span><span>Terms</span></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // Uses the same localStorage account store as login.html.
+    const USERS_KEY = "gitlost_users";
+    const SESSION_KEY = "gitlost_session";
+    // Saved trips are read from "gitlost_trips:<user id>" — an array of
+    // { destination, date, events: [{name, date, price}], total }.
+    // Nothing writes this yet; homepage.html can save to it when ready.
+    const tripsKey = id => "gitlost_trips:" + id;
+
+    const readJSON = (key, fallback) => { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; } };
+    const writeJSON = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+    const $ = id => document.getElementById(id);
+
+    function sessionEmail() {
+      try { return localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY); } catch { return null; }
+    }
+    function clearSession() {
+      try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
+    }
+
+    // ---- Guard: must be logged in ----
+    const email = sessionEmail();
+    let user = email ? readJSON(USERS_KEY, {})[email] : null;
+    if (!user) {
+      clearSession();
+      location.replace("login.html?next=profile.html");
+    }
+
+    function saveUser() {
+      const users = readJSON(USERS_KEY, {});
+      users[user.email] = user;
+      return writeJSON(USERS_KEY, users);
+    }
+
+    const fmtDate = iso => iso ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—";
+    const fmtDateTime = iso => iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
+    const initials = name => name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+    const money = n => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
+
+    function toast(message) {
+      const t = $("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    // ---- Render ----
+    function renderTrips() {
+      const trips = readJSON(tripsKey(user.id), []);
+      const list = $("tripList");
+      list.replaceChildren();
+      if (!trips.length) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "No saved trips yet.";
+        const a = document.createElement("a");
+        a.className = "btn btn-primary";
+        a.href = "homepage.html";
+        a.textContent = "Start Exploring";
+        li.append(document.createElement("br"), a);
+        list.appendChild(li);
+      }
+      const shortDay = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+      trips.forEach(trip => {
+        const li = document.createElement("li");
+        li.className = "trip-row";
+
+        const info = document.createElement("div");
+        const h = document.createElement("h4");
+        h.textContent = trip.name || trip.destination || "Untitled trip";
+        const p = document.createElement("p");
+        const count = (trip.events || []).length;
+        const dates = (trip.events || []).map(e => e.date).filter(Boolean).sort();
+        const range = !dates.length ? "" : dates[0] === dates[dates.length - 1] ? " · " + shortDay(dates[0]) : ` · ${shortDay(dates[0])} – ${shortDay(dates[dates.length - 1])}`;
+        p.textContent = `${trip.destination ? trip.destination + " · " : ""}${count} event${count === 1 ? "" : "s"}${range} · ${money(trip.total)}`;
+        info.append(h, p);
+
+        const actions = document.createElement("div");
+        actions.className = "trip-actions";
+        const view = document.createElement("a");
+        view.className = "btn btn-primary btn-sm";
+        view.href = "itinerary.html?id=" + encodeURIComponent(trip.id);
+        view.textContent = "📅 View";
+        const edit = document.createElement("a");
+        edit.className = "btn btn-outline btn-sm";
+        edit.href = "homepage.html?edit=" + encodeURIComponent(trip.id) + "#trip";
+        edit.textContent = "Edit";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-danger btn-sm";
+        del.textContent = "Delete";
+        del.addEventListener("click", () => {
+          if (!confirm(`Delete "${trip.name || trip.destination || "this itinerary"}"?`)) return;
+          writeJSON(tripsKey(user.id), trips.filter(t => t.id !== trip.id));
+          renderTrips();
+          toast("Itinerary deleted");
+        });
+        actions.append(view, edit, del);
+
+        li.append(info, actions);
+        list.appendChild(li);
+      });
+      $("statTrips").textContent = trips.length;
+      $("statEvents").textContent = trips.reduce((s, t) => s + (t.events || []).length, 0);
+    }
+
+    function renderUser() {
+      const ini = initials(user.name);
+      $("headerAvatar").textContent = ini;
+      $("heroAvatar").textContent = ini;
+      $("heroName").textContent = user.name;
+      $("heroEmail").textContent = user.email;
+
+      const chips = $("heroChips");
+      chips.replaceChildren();
+      const add = text => { const c = document.createElement("span"); c.className = "chip"; c.textContent = text; chips.appendChild(c); };
+      if (user.city) add("⌖ " + user.city);
+      add("Member since " + fmtDate(user.joined));
+      (user.interests || []).slice(0, 3).forEach(add);
+
+      $("statLogins").textContent = user.loginCount || 1;
+      $("statDays").textContent = Math.max(0, Math.floor((Date.now() - new Date(user.joined)) / 864e5));
+      $("dJoined").textContent = fmtDate(user.joined);
+      $("dLast").textContent = fmtDateTime(user.lastLogin);
+      $("dCity").textContent = user.city || "Not set";
+      $("dId").textContent = user.id;
+    }
+
+    function fillForm() {
+      $("pName").value = user.name;
+      $("pEmail").value = user.email;
+      $("pCity").value = user.city || "";
+      $("pBio").value = user.bio || "";
+      $("bioCount").textContent = $("pBio").value.length + "/160";
+      document.querySelectorAll("#interests .filter").forEach(b =>
+        b.classList.toggle("active", (user.interests || []).includes(b.dataset.interest)));
+    }
+
+    function setError(input, message) {
+      const field = input.closest(".field");
+      field.classList.toggle("invalid", Boolean(message));
+      field.querySelector(".field-error").textContent = message || "";
+      return !message;
+    }
+    function inlineStatus(el, message, isError) {
+      el.textContent = message;
+      el.classList.toggle("err", Boolean(isError));
+    }
+
+    if (user) {
+      renderUser();
+      fillForm();
+      renderTrips();
+
+      $("pBio").addEventListener("input", e => $("bioCount").textContent = e.target.value.length + "/160");
+      document.querySelectorAll("#interests .filter").forEach(b =>
+        b.addEventListener("click", () => b.classList.toggle("active")));
+
+      // ---- Save details ----
+      $("detailsForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const ok = [
+          setError($("pName"), $("pName").value.trim().length >= 2 ? "" : "Please enter your name."),
+          setError($("pCity"), $("pCity").value.length <= 60 ? "" : "Keep it under 60 characters.")
+        ];
+        if (ok.includes(false)) return;
+        user.name = $("pName").value.trim();
+        user.city = $("pCity").value.trim();
+        user.bio = $("pBio").value.trim();
+        user.interests = [...document.querySelectorAll("#interests .filter.active")].map(b => b.dataset.interest);
+        if (saveUser()) {
+          renderUser();
+          inlineStatus($("detailsStatus"), "");
+          toast("Profile saved");
+        } else {
+          inlineStatus($("detailsStatus"), "Couldn't save. Check that browser storage is enabled.", true);
+        }
+      });
+
+      // ---- Change password ----
+      const toB64 = bytes => btoa(String.fromCharCode(...bytes));
+      const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+      async function hashPassword(password, saltB64) {
+        if (!window.crypto || !crypto.subtle) throw new Error("Secure storage isn't available here. Open the site via http://localhost.");
+        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromB64(saltB64), iterations: 150000, hash: "SHA-256" }, key, 256);
+        return toB64(new Uint8Array(bits));
+      }
+
+      $("passwordForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const cur = $("curPw"), n1 = $("newPw"), n2 = $("newPw2");
+        const btn = e.target.querySelector("button[type=submit]");
+        inlineStatus($("pwStatus"), "");
+        const ok = [
+          setError(cur, cur.value ? "" : "Enter your current password."),
+          setError(n1, n1.value.length >= 8 ? "" : "Use at least 8 characters."),
+          setError(n2, n2.value === n1.value ? "" : "Passwords don't match.")
+        ];
+        if (ok.includes(false)) return;
+        btn.disabled = true;
+        try {
+          if (await hashPassword(cur.value, user.salt) !== user.hash) {
+            setError(cur, "Current password is incorrect.");
+            return;
+          }
+          user.salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+          user.hash = await hashPassword(n1.value, user.salt);
+          if (!saveUser()) throw new Error("Couldn't save. Check that browser storage is enabled.");
+          e.target.reset();
+          toast("Password updated");
+        } catch (err) {
+          inlineStatus($("pwStatus"), err.message || "Something went wrong.", true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // ---- Log out / delete ----
+      const logout = () => { clearSession(); location.href = "login.html"; };
+      $("logoutBtn").addEventListener("click", logout);
+      $("logoutBtn2").addEventListener("click", logout);
+      $("deleteBtn").addEventListener("click", () => {
+        if (!confirm("Delete your account and saved trips? This can't be undone.")) return;
+        const users = readJSON(USERS_KEY, {});
+        delete users[user.email];
+        writeJSON(USERS_KEY, users);
+        try { localStorage.removeItem(tripsKey(user.id)); } catch {}
+        clearSession();
+        location.href = "index.html";
+      });
+
+      document.querySelectorAll(".field input").forEach(i =>
+        i.addEventListener("input", () => i.closest(".field").classList.remove("invalid")));
+    }
+  </script>
+</body>
+</html>
