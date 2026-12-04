@@ -5,280 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gitlost</title>
   <link rel="stylesheet" href="style.css">
-  <style>
-    .schedule-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .schedule-tab {
-      padding: 8px 6px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f7fafc;
-      color: var(--navy);
-      font-size: 11px;
-      font-weight: 700;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-    .schedule-tab.active {
-      background: var(--navy);
-      color: #ffffff;
-      border-color: var(--navy);
-    }
-    .schedule-summary {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: var(--light-blue);
-      border-radius: 8px;
-      font-size: 11px;
-      color: var(--navy);
-      line-height: 1.4;
-    }
-    .schedule-warning {
-      margin-top: 6px;
-      padding: 7px 10px;
-      background: #fff8e6;
-      border: 1px solid #f5d487;
-      border-radius: 8px;
-      font-size: 11px;
-      color: #7a5200;
-      line-height: 1.4;
-    }
-    .day-header {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--blue);
-      padding: 10px 0 4px;
-      border-bottom: 1px solid var(--border);
-    }
-    .trip-event-meta {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .shifted-badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 5px;
-      font-size: 10px;
-      font-weight: 700;
-      background: #e9f4ff;
-      color: var(--blue);
-      border-radius: 4px;
-    }
-
-    /* ---------------- FULL ITINERARY MODAL ---------------- */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 39, 68, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      z-index: 1000;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: min(820px, 100%);
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 24px 60px rgba(10, 25, 45, 0.25);
-      overflow: hidden;
-    }
-    .modal-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      background: #fbfdff;
-    }
-    .modal-header h2 {
-      font-size: 22px;
-      color: var(--navy);
-      margin-bottom: 4px;
-    }
-    .modal-subtitle {
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    .print-btn {
-      padding: 9px 15px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--blue);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .close-modal-btn {
-      padding: 9px 13px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #ffffff;
-      color: var(--navy);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .modal-body {
-      padding: 22px 24px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .modal-overview {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      background: var(--light-blue);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .modal-stat span {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .modal-stat strong {
-      font-size: 16px;
-      color: var(--navy);
-    }
-    .modal-day-section {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .modal-day-banner {
-      background: #f4f8fc;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      color: var(--navy);
-      font-size: 14px;
-    }
-    .modal-day-banner span {
-      font-size: 12px;
-      color: var(--blue);
-    }
-    .modal-event-row {
-      display: grid;
-      grid-template-columns: 95px 1fr auto;
-      gap: 14px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      align-items: center;
-    }
-    .modal-event-row:last-child {
-      border-bottom: 0;
-    }
-    .modal-event-time {
-      font-weight: 800;
-      font-size: 13px;
-      color: var(--navy);
-    }
-    .modal-event-time small {
-      display: block;
-      font-weight: 600;
-      font-size: 11px;
-      color: var(--green);
-      margin-top: 3px;
-    }
-    .modal-event-details h4 {
-      font-size: 15px;
-      color: var(--navy);
-      margin-bottom: 4px;
-    }
-    .modal-event-details p {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .modal-event-right {
-      text-align: right;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-    .modal-event-right strong {
-      font-size: 13px;
-      color: var(--navy);
-    }
-    .ticket-link {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--blue);
-      text-decoration: none;
-    }
-    .ticket-link:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 640px) {
-      .modal-overview {
-        grid-template-columns: 1fr;
-      }
-      .modal-event-row {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-      .modal-event-right {
-        text-align: left;
-        align-items: flex-start;
-      }
-    }
-
-    @media print {
-      body > *:not(#itineraryModal) {
-        display: none !important;
-      }
-      #itineraryModal {
-        position: static !important;
-        display: block !important;
-        background: none !important;
-        padding: 0 !important;
-      }
-      #itineraryModal .modal-card {
-        box-shadow: none !important;
-        border: 0 !important;
-        max-height: none !important;
-        width: 100% !important;
-      }
-      #itineraryModal .modal-body {
-        overflow: visible !important;
-      }
-      #itineraryModal .modal-actions {
-        display: none !important;
-      }
-    }
-  </style>
 </head>
 
 <body>
@@ -299,10 +25,13 @@
       <a href="#" class="active">Home</a>
       <a href="#events">Explore</a>
       <a href="#trip">My Trips</a>
+      <a href="itinerary.html">Calender</a>
+      <a href="profile.html">Profile</a>
     </nav>
 
     <div class="header-actions">
-      <div class="avatar">DK</div>
+      <button class="logout-btn" id="logoutBtn" type="button" hidden>Log Out</button>
+      <a class="avatar login-pill" id="headerAvatar" href="login.html">Log In</a>
     </div>
   </header>
 
@@ -361,6 +90,7 @@
       </div>
 
       <div class="event-grid" id="eventGrid">
+        <!-- Ticketmaster API results will replace these empty pods -->
         <div class="event-placeholder">
           <div class="placeholder-image"></div>
           <div class="placeholder-body">
@@ -474,7 +204,7 @@
     <aside class="trip-panel" id="trip">
       <div class="trip-title-row">
         <h2>🗺 My Trip</h2>
-        <button class="clear" id="clearTrip">Clear All</button>
+        <button class="clear" id="clearTrip" type="button">Clear All</button>
       </div>
 
       <div class="destination-card">
@@ -483,22 +213,17 @@
             <img
               class="destination-thumb"
               src="https://images.unsplash.com/photo-1545419913-775e3e82c7f9?auto=format&fit=crop&w=500&q=80"
-              alt="Nashville skyline"
+              alt="Destination"
             />
-
             <div>
               <h3 id="tripDestination">Choose a destination</h3>
-              <p>Select dates to begin</p>
+              <p id="tripSubtitle">New itinerary</p>
             </div>
           </div>
-
-          <span class="edit-link">Edit</span>
         </div>
 
         <div class="trip-items" id="tripItems">
-          <p style="padding:24px 0;color:#7b8998;font-size:13px;">
-            No events added yet.
-          </p>
+          <p class="trip-empty">No events added yet. Use “Add to Trip” on any event.</p>
         </div>
       </div>
 
@@ -507,10 +232,22 @@
         <span>Estimated Total <strong id="tripTotal">$0</strong></span>
       </div>
 
-      <button class="optimize-btn" id="optimizeBtn">✦ Optimize Itinerary</button>
-      <button class="view-btn" id="viewFullBtn">▣ View Full Itinerary</button>
+      <input class="trip-name-input" id="itineraryName" type="text" maxlength="60" placeholder="Name this itinerary (optional)" aria-label="Itinerary name">
+      <button class="optimize-btn" id="optimizeBtn" type="button">✦ Optimize Itinerary</button>
+      <button class="view-btn" id="viewFullBtn" type="button">▣ View Full Itinerary</button>
       <div id="scheduleOptionsContainer"></div>
-      <p class="optimize-status" id="optimizeStatus"></p>
+      <button class="save-btn" id="saveTripBtn" type="button">💾 Save Itinerary</button>
+      <button class="update-btn" id="updateTripBtn" type="button" hidden>⟳ Update Selected Itinerary</button>
+      <p class="optimize-status" id="optimizeStatus" role="status"></p>
+
+      <div class="saved-section">
+        <h3>My Saved Itineraries</h3>
+        <ul class="saved-list" id="savedList"></ul>
+      </div>
+
+      <p class="calendar-note">
+        📅 View all of your itineraries and plans on the <a href="itinerary.html">Calendar</a>. You'll find the button at the top of the page.
+      </p>
 
       <div class="quote-box">
         “Collect moments, not just destinations.”
@@ -549,7 +286,7 @@
   </footer>
 
   <script>
-    const API_BASE = "http://localhost:5000/api";
+    const API_BASE = window.location.port === "8081" ? "http://127.0.0.1:5000/api" : "/api";
     const destinationInput = document.getElementById("destinationInput");
     const eventType = document.getElementById("eventType");
     const eventDate = document.getElementById("eventDate");
@@ -573,6 +310,21 @@
     const printItineraryBtn = document.getElementById("printItineraryBtn");
 
     const selectedEvents = new Map();
+    const fallbackCities = [
+      "Nashville",
+      "New York",
+      "Los Angeles",
+      "Chicago",
+      "Austin",
+      "Seattle",
+      "Denver",
+      "Boston"
+    ];
+
+    function randomCity() {
+      return fallbackCities[Math.floor(Math.random() * fallbackCities.length)];
+    }
+
     let lastResults = [];
     let scheduleOptions = [];
     let activeOptionId = null;
@@ -610,6 +362,45 @@
         });
     }
 
+    function getFavoriteTypes() {
+      try {
+        const email =
+          localStorage.getItem("gitlost_session") ||
+          sessionStorage.getItem("gitlost_session");
+        const user = email
+          ? JSON.parse(localStorage.getItem("gitlost_users") || "{}")[email]
+          : null;
+
+        const categoryMap = {
+          "Concerts": "concerts",
+          "Sports": "sports",
+          "Festivals": "festivals",
+          "Arts & Culture": "arts",
+          "Food & Drink": "food",
+          "Outdoors": "outdoors"
+        };
+
+        return (user?.interests || [])
+          .map(type => categoryMap[type])
+          .filter(Boolean);
+      } catch {
+        return [];
+      }
+    }
+
+    function sortFavoritesFirst(events) {
+      const favorites = getFavoriteTypes();
+      const rank = category => {
+        const index = favorites.indexOf(category);
+        return index === -1 ? favorites.length : index;
+      };
+
+      return events
+        .map((event, index) => ({ event, index }))
+        .sort((a, b) => rank(a.event.category) - rank(b.event.category) || a.index - b.index)
+        .map(item => item.event);
+    }
+
     function formatTicketmasterEvents(events) {
       return events.map(event => {
         const venue = event._embedded?.venues?.[0] || {};
@@ -639,15 +430,20 @@
           lon: Number.isFinite(lon) ? lon : null,
           price: Number.isFinite(minPrice) ? minPrice : null,
           currency: prices[0]?.currency || "USD",
-          category: segment === "Music" ? "concerts" : segment === "Sports" ? "sports" :
-            segment === "Arts & Theatre" ? "arts" : "other",
+          category: ({
+            "Music": "concerts",
+            "Sports": "sports",
+            "Arts & Theatre": "arts",
+            "Food & Drink": "food",
+            "Miscellaneous": "festivals"
+          })[segment] || "other",
           url: event.url || ""
         };
       });
     }
 
     async function fetchEvents(city, type = "all") {
-      const url = new URL(`${API_BASE}/events`);
+      const url = new URL(`${API_BASE}/events`, window.location.href);
       url.searchParams.set("city", city);
       url.searchParams.set("type", type);
       const response = await fetch(url);
@@ -740,42 +536,55 @@
       optimizeStatus.textContent = "";
     }
 
-    function createTripRow(event, scheduledMeta = null) {
+    function buildTripCard(event, scheduledMeta = null) {
       const item = document.createElement("div");
-      item.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ddd";
+      item.className = "trip-item";
+
+      const photo = document.createElement("img");
+      photo.alt = event.name;
+      if (event.image) photo.src = event.image;
 
       const info = document.createElement("div");
-      const label = document.createElement("span");
-      label.style.fontWeight = "600";
-      label.style.fontSize = "13px";
-      label.textContent = event.name;
+      const title = document.createElement("h4");
+      title.textContent = event.name;
 
       if (scheduledMeta?.dateShifted) {
         const badge = document.createElement("span");
         badge.className = "shifted-badge";
         badge.textContent = `Moved from ${formatShortDate(event.date)}`;
-        label.appendChild(badge);
+        title.appendChild(badge);
       }
 
-      const meta = document.createElement("span");
-      meta.className = "trip-event-meta";
-      const distText = scheduledMeta?.distanceFromPrevMiles !== null && scheduledMeta?.distanceFromPrevMiles !== undefined
-        ? ` • ${scheduledMeta.distanceFromPrevMiles} mi from prev`
+      const when = document.createElement("p");
+      const dateStr = formatShortDate(scheduledMeta?.scheduledDate || event.date);
+      const timeStr = event.displayTime || formatDisplayTime(event.time);
+      const distStr = scheduledMeta?.distanceFromPrevMiles !== null && scheduledMeta?.distanceFromPrevMiles !== undefined
+        ? ` · ${scheduledMeta.distanceFromPrevMiles} mi from prev`
         : "";
-      meta.textContent = `${formatShortDate(scheduledMeta?.scheduledDate || event.date)} • ${event.displayTime} • ${event.venue}${distText}`;
+      when.textContent = `${dateStr} · ${timeStr}${distStr}`;
 
-      info.append(label, meta);
+      const where = document.createElement("p");
+      where.textContent = `⌖ ${event.venue}${event.location ? ", " + event.location : ""}`;
+
+      const price = document.createElement("strong");
+      price.textContent = priceLabel(event);
+
+      info.append(title, when, where, price);
 
       const remove = document.createElement("button");
-      remove.textContent = "Remove";
+      remove.className = "remove";
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.title = "Remove from trip";
+      remove.setAttribute("aria-label", "Remove " + event.name);
       remove.addEventListener("click", () => {
         selectedEvents.delete(event.id);
         clearOptimizationState();
         renderTrip();
-        renderEvents(lastResults);
+        if (lastResults.length) renderEvents(lastResults);
       });
 
-      item.append(info, remove);
+      item.append(photo, info, remove);
       return item;
     }
 
@@ -784,10 +593,8 @@
 
       if (!selectedEvents.size) {
         const empty = document.createElement("p");
-        empty.textContent = "No events added yet.";
-        empty.style.padding = "24px 0";
-        empty.style.color = "#7b8998";
-        empty.style.fontSize = "13px";
+        empty.className = "trip-empty";
+        empty.textContent = "No events added yet. Use “Add to Trip” on any event.";
         tripItems.appendChild(empty);
       } else if (activeOptionId && scheduleOptions.length) {
         const chosen = scheduleOptions.find(opt => opt.id === activeOptionId) || scheduleOptions[0];
@@ -798,12 +605,12 @@
           tripItems.appendChild(dayHeader);
 
           day.events.forEach(ev => {
-            tripItems.appendChild(createTripRow(ev, ev));
+            tripItems.appendChild(buildTripCard(ev, ev));
           });
         });
       } else {
         for (const event of selectedEvents.values()) {
-          tripItems.appendChild(createTripRow(event));
+          tripItems.appendChild(buildTripCard(event));
         }
       }
 
@@ -811,6 +618,7 @@
       const knownTotal = [...selectedEvents.values()].reduce((sum, event) => sum + (event.price ?? 0), 0);
       const missingPrices = [...selectedEvents.values()].some(event => event.price === null);
       tripTotal.textContent = `$${knownTotal.toFixed(2)}${missingPrices ? "+" : ""}`;
+      if (typeof saveDraft === "function") saveDraft();
     }
 
     function renderScheduleOptions() {
@@ -827,6 +635,19 @@
         btn.textContent = opt.label;
         btn.addEventListener("click", () => {
           activeOptionId = opt.id;
+          // Reorder selectedEvents to match the chosen pacing option so saving preserves this order
+          const chosen = scheduleOptions.find(o => o.id === opt.id);
+          if (chosen) {
+            const reordered = new Map();
+            chosen.days.forEach(day => {
+              day.events.forEach(ev => {
+                const base = selectedEvents.get(ev.id) || ev;
+                reordered.set(ev.id, { ...base, date: ev.scheduledDate || base.date });
+              });
+            });
+            selectedEvents.clear();
+            reordered.forEach((v, k) => selectedEvents.set(k, v));
+          }
           renderScheduleOptions();
           renderTrip();
         });
@@ -928,14 +749,14 @@
         ? scheduleOptions.find(opt => opt.id === activeOptionId)
         : null;
 
-      modalTitle.textContent = `${city} — Full Itinerary`;
+      const customTitle = itineraryName.value.trim();
+      modalTitle.textContent = customTitle || `${city} — Full Itinerary`;
       modalSubtitle.textContent = chosenOption
         ? `${chosenOption.label} Pace • ${chosenOption.description}`
         : "Unoptimized selection order — click Optimize Itinerary to compare pacing styles.";
 
       modalBody.replaceChildren();
 
-      // Overview strip
       const overview = document.createElement("div");
       overview.className = "modal-overview";
 
@@ -1042,19 +863,20 @@
     optimizeBtn.addEventListener("click", optimizeItinerary);
 
     async function searchEvents() {
-      const city = destinationInput.value.trim();
+      let city = destinationInput.value.trim();
       if (!city) {
-        showMessage("Please enter a destination city.");
-        destinationInput.focus();
-        return;
+        city = randomCity();
+        destinationInput.value = city;
       }
       searchBtn.disabled = true;
       showMessage("Loading events...");
       tripDestination.textContent = city;
+      if (typeof saveDraft === "function") saveDraft();
       try {
         const rawEvents = await fetchEvents(city, eventType.value);
         lastResults = formatTicketmasterEvents(rawEvents);
         if (eventDate.value) lastResults = lastResults.filter(event => event.date === eventDate.value);
+        lastResults = sortFavoritesFirst(lastResults);
         renderEvents(lastResults);
       } catch (error) {
         console.error("Ticketmaster search failed:", error);
@@ -1081,8 +903,227 @@
       selectedEvents.clear();
       clearOptimizationState();
       renderTrip();
-      renderEvents(lastResults);
+      if (lastResults.length) renderEvents(lastResults);
     });
+
+    (function () {
+      let user = null;
+      try {
+        const email = localStorage.getItem("gitlost_session") || sessionStorage.getItem("gitlost_session");
+        user = email ? (JSON.parse(localStorage.getItem("gitlost_users") || "{}")[email] || null) : null;
+      } catch {}
+
+      const avatar = document.getElementById("headerAvatar");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (!user) return;
+
+      const initials = user.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+      avatar.textContent = initials;
+      avatar.href = "profile.html";
+      avatar.title = user.name + " – View profile";
+      avatar.classList.remove("login-pill");
+
+      logoutBtn.hidden = false;
+      logoutBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem("gitlost_session");
+          sessionStorage.removeItem("gitlost_session");
+        } catch {}
+        location.href = "login.html";
+      });
+    })();
+
+    (function () {
+      const links = document.querySelectorAll("header nav a[href^='#']");
+      function sync() {
+        const current = location.hash || "#";
+        links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === current));
+      }
+      links.forEach(a => a.addEventListener("click", () => setTimeout(sync, 0)));
+      window.addEventListener("hashchange", sync);
+      sync();
+    })();
+
+    const DRAFT_KEY = "gitlost_draft_trip";
+    const tripsKey = id => "gitlost_trips:" + id;
+    const itineraryName = document.getElementById("itineraryName");
+    const saveTripBtn = document.getElementById("saveTripBtn");
+    const updateTripBtn = document.getElementById("updateTripBtn");
+    const savedList = document.getElementById("savedList");
+    const tripSubtitle = document.getElementById("tripSubtitle");
+    let editingId = null;
+
+    const lsGet = (key, fallback) => { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; } };
+    const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+    const shortDay = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+
+    function loggedInUser() {
+      try {
+        const email = localStorage.getItem("gitlost_session") || sessionStorage.getItem("gitlost_session");
+        return email ? (lsGet("gitlost_users", {})[email] || null) : null;
+      } catch { return null; }
+    }
+    function savedTrips() {
+      const user = loggedInUser();
+      return user ? lsGet(tripsKey(user.id), []) : [];
+    }
+    function currentCity() {
+      const text = tripDestination.textContent.trim();
+      return text && text !== "Choose a destination" ? text : "";
+    }
+
+    function isUnsaved() {
+      if (!selectedEvents.size) return false;
+      const saved = editingId ? savedTrips().find(t => t.id === editingId) : null;
+      if (!saved) return true;
+      return [...selectedEvents.keys()].join(",") !== (saved.events || []).map(e => e.id).join(",")
+        || itineraryName.value.trim() !== (saved.name || "");
+    }
+
+    function updateSaveUI() {
+      const selected = editingId ? savedTrips().find(t => t.id === editingId) : null;
+      if (editingId && !selected) editingId = null;
+      saveTripBtn.textContent = selected ? "💾 Save as New Itinerary" : "💾 Save Itinerary";
+      updateTripBtn.hidden = !selected;
+      tripSubtitle.textContent = selected ? `Editing “${selected.name || selected.destination || "Untitled"}”` : "New itinerary";
+      savedList.querySelectorAll(".saved-item").forEach(b => b.classList.toggle("selected", b.dataset.id === editingId));
+    }
+
+    function saveDraft() {
+      lsSet(DRAFT_KEY, {
+        city: currentCity() || (lsGet(DRAFT_KEY, {}) || {}).city || "",
+        name: itineraryName.value.trim(),
+        editingId,
+        events: [...selectedEvents.values()]
+      });
+      updateSaveUI();
+    }
+
+    function renderSavedList() {
+      savedList.replaceChildren();
+      const note = html => {
+        const li = document.createElement("li");
+        li.className = "saved-empty";
+        li.innerHTML = html;
+        savedList.appendChild(li);
+      };
+      if (!loggedInUser()) { note('<a href="login.html?next=homepage.html">Log in</a> to see and load the itineraries saved to your profile.'); return; }
+      const trips = savedTrips();
+      if (!trips.length) { note("No saved itineraries yet. Build a trip above and press Save."); return; }
+      trips.forEach(trip => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "saved-item";
+        btn.dataset.id = trip.id;
+        const name = document.createElement("span");
+        name.className = "saved-name";
+        name.textContent = trip.name || trip.destination || "Untitled itinerary";
+        const meta = document.createElement("span");
+        meta.className = "saved-meta";
+        const count = (trip.events || []).length;
+        const dates = (trip.events || []).map(e => e.date).filter(Boolean).sort();
+        const range = !dates.length ? "" : dates[0] === dates[dates.length - 1] ? " · " + shortDay(dates[0]) : ` · ${shortDay(dates[0])} – ${shortDay(dates[dates.length - 1])}`;
+        meta.textContent = `${trip.destination ? trip.destination + " · " : ""}${count} event${count === 1 ? "" : "s"}${range}`;
+        btn.append(name, meta);
+        btn.addEventListener("click", () => loadItinerary(trip.id));
+        li.appendChild(btn);
+        savedList.appendChild(li);
+      });
+      updateSaveUI();
+    }
+
+    function loadItinerary(id) {
+      const trip = savedTrips().find(t => t.id === id);
+      if (!trip) return;
+      if (isUnsaved() && !confirm("Loading this itinerary will replace the events currently in My Trip. Continue?")) return;
+      selectedEvents.clear();
+      clearOptimizationState();
+      (trip.events || []).forEach(e => selectedEvents.set(e.id, e));
+      editingId = trip.id;
+      itineraryName.value = trip.name || "";
+      if (trip.destination) tripDestination.textContent = trip.destination;
+      renderTrip();
+      if (lastResults.length) renderEvents(lastResults);
+      optimizeStatus.textContent = `Loaded “${trip.name || trip.destination || "itinerary"}”.`;
+      const city = trip.destination || "";
+      if (city && destinationInput.value.trim().toLowerCase() !== city.toLowerCase()) {
+        destinationInput.value = city;
+        searchEvents();
+      }
+    }
+
+    function saveItinerary(asNew) {
+      if (!selectedEvents.size) { optimizeStatus.textContent = "Add at least one event first."; return; }
+      const user = loggedInUser();
+      if (!user) {
+        saveDraft();
+        try { sessionStorage.setItem("gitlost_resume", "1"); } catch {}
+        optimizeStatus.textContent = "Log in to save. Your trip will be waiting for you.";
+        setTimeout(() => { location.href = "login.html?next=homepage.html"; }, 1200);
+        return;
+      }
+      const events = [...selectedEvents.values()];
+      const dates = events.map(e => e.date).filter(Boolean).sort();
+      const destination = currentCity() || "Untitled trip";
+      const trips = lsGet(tripsKey(user.id), []);
+      const existing = !asNew && editingId ? trips.find(t => t.id === editingId) : null;
+      let name = itineraryName.value.trim() || `${destination} trip`;
+      if (!existing && trips.some(t => t.name === name)) name += " (copy)";
+      const fields = {
+        name,
+        destination,
+        events,
+        total: events.reduce((sum, e) => sum + (e.price ?? 0), 0),
+        date: dates[0] || "",
+        updated: new Date().toISOString()
+      };
+      if (existing) {
+        Object.assign(existing, fields);
+      } else {
+        const trip = { id: "t_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: fields.updated, ...fields };
+        trips.unshift(trip);
+        editingId = trip.id;
+      }
+      if (!lsSet(tripsKey(user.id), trips)) { optimizeStatus.textContent = "Couldn't save. Check that browser storage is enabled."; return; }
+      itineraryName.value = name;
+      saveDraft();
+      renderSavedList();
+      optimizeStatus.textContent = existing ? "Itinerary updated." : "Itinerary saved to your profile.";
+    }
+
+    saveTripBtn.addEventListener("click", () => saveItinerary(true));
+    updateTripBtn.addEventListener("click", () => saveItinerary(false));
+    itineraryName.addEventListener("input", saveDraft);
+
+    (function restoreTrip() {
+      const params = new URLSearchParams(location.search);
+      let resume = params.get("resume") === "1";
+      try {
+        if (sessionStorage.getItem("gitlost_resume") === "1") resume = true;
+        sessionStorage.removeItem("gitlost_resume");
+      } catch {}
+      const editId = params.get("edit");
+
+      params.delete("edit");
+      params.delete("resume");
+      const rest = params.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+
+      const draft = resume ? lsGet(DRAFT_KEY, null) : null;
+      if (draft) {
+        editingId = draft.editingId || null;
+        itineraryName.value = draft.name || "";
+        if (draft.city) tripDestination.textContent = draft.city;
+        (draft.events || []).forEach(e => selectedEvents.set(e.id, e));
+        renderTrip();
+      } else {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      }
+      renderSavedList();
+      updateSaveUI();
+      if (editId && editId !== editingId) loadItinerary(editId);
+    })();
 
     const urlParams = new URLSearchParams(window.location.search);
     const cityFromLanding = urlParams.get("city");
