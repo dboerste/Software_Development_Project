@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gitlost | Itinerary Calendar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="logo-mark"><span class="sun"></span></div>
+      <div class="brand-text"><h1>Gitlost</h1><span>Find Events. Plan Adventures.</span></div>
+    </a>
+    <nav>
+      <a href="homepage.html">Home</a>
+      <a href="homepage.html#events">Explore</a>
+      <a href="homepage.html#trip">My Trips</a>
+      <a href="itinerary.html" class="active">Calender</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div class="header-actions">
+      <button class="logout-btn" id="logoutBtn" type="button" hidden>Log Out</button>
+      <a class="avatar login-pill" id="headerAvatar" href="login.html">Log In</a>
+    </div>
+  </header>
+
+  <main class="cal-page">
+
+    <!-- Title, itinerary picker, rename + save -->
+    <section class="panel">
+      <div class="cal-top-row">
+        <div>
+          <h2 id="calTitle">My Itinerary</h2>
+          <p class="panel-sub" id="calSub" style="margin-bottom:0"></p>
+        </div>
+        <div class="actions">
+          <select class="cal-select" id="tripPicker" aria-label="Choose an itinerary" hidden></select>
+          <a class="btn btn-outline btn-sm" id="editLink" href="homepage.html#trip">+ Add / Edit Events</a>
+          <button class="btn btn-primary btn-sm" id="saveBtn" type="button">Save</button>
+        </div>
+      </div>
+      <div class="cal-name-row">
+        <label for="nameInput">Itinerary name</label>
+        <input id="nameInput" type="text" maxlength="60" placeholder="e.g. Nashville Weekend">
+      </div>
+    </section>
+
+    <div class="cal-layout">
+      <!-- Month calendar -->
+      <section class="panel">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" id="prevMonth" type="button" aria-label="Previous month">‹</button>
+          <h3 id="monthLabel">Month</h3>
+          <button class="cal-nav-btn" id="nextMonth" type="button" aria-label="Next month">›</button>
+          <button class="btn btn-outline btn-sm" id="firstEventBtn" type="button">First event</button>
+        </div>
+        <div class="cal-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="cat-concerts"></i>Concerts</span>
+          <span><i class="cat-sports"></i>Sports</span>
+          <span><i class="cat-arts"></i>Arts &amp; Theatre</span>
+          <span><i class="cat-other"></i>Other</span>
+        </div>
+      </section>
+
+      <!-- Full agenda: every event, all months -->
+      <aside class="panel cal-agenda">
+        <h3>Agenda</h3>
+        <p class="panel-sub">Every event in this itinerary, in date order.</p>
+        <ul class="agenda-list" id="agendaList"></ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div><strong>Gitlost</strong> &nbsp; Explore. Plan. Experience.</div>
+    <div class="footer-links"><span>About</span><span>Contact</span><span>Privacy</span><span>Terms</span></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Storage (same keys as homepage.html and profile.html)
+    //   gitlost_draft_trip        -> the trip currently being built on the homepage
+    //   gitlost_trips:<user id>   -> itineraries saved to the logged-in account
+    // ------------------------------------------------------------------
+    const USERS_KEY = "gitlost_users";
+    const SESSION_KEY = "gitlost_session";
+    const DRAFT_KEY = "gitlost_draft_trip";
+    const tripsKey = id => "gitlost_trips:" + id;
+    const $ = id => document.getElementById(id);
+
+    const lsGet = (key, fallback) => { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; } };
+    const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+
+    function loggedInUser() {
+      try {
+        const email = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+        return email ? (lsGet(USERS_KEY, {})[email] || null) : null;
+      } catch { return null; }
+    }
+
+    const user = loggedInUser();
+    let trips = user ? lsGet(tripsKey(user.id), []) : [];
+	function purgeOrphanDraft() {
+      const d = lsGet(DRAFT_KEY, null);
+      if (user && d && d.editingId && !trips.some(t => t.id === d.editingId)) {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      }
+    }
+    purgeOrphanDraft();
+
+    // ---------------- Header (login pill / avatar / log out) ----------------
+    (function () {
+      if (!user) return;
+      const avatar = $("headerAvatar");
+      avatar.textContent = user.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+      avatar.href = "profile.html";
+      avatar.title = user.name + " – View profile";
+      avatar.classList.remove("login-pill");
+      $("logoutBtn").hidden = false;
+      $("logoutBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
+        location.href = "login.html";
+      });
+    })();
+
+    // ---------------- Helpers ----------------
+    const pad = n => String(n).padStart(2, "0");
+    const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;                 // m is 0-based
+    const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };  // local date, no timezone shift
+    const shortDay = k => parseKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const money = n => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
+    const catClass = e => "cat-" + (["concerts", "sports", "arts"].includes(e.category) ? e.category : "other");
+
+    function toast(message) {
+      const t = $("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // ---------------- State ----------------
+    // work = the itinerary on screen: { source: "draft" | <saved trip id>, name, destination, events }
+    let work = null;
+    let dirty = false;                    // unsaved edits to a SAVED itinerary
+    let viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    function sortedEvents() {
+      return [...work.events].sort((a, b) => {
+        if (!a.date && !b.date) return 0;
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return a.date.localeCompare(b.date) || (a.name || "").localeCompare(b.name || "");
+      });
+    }
+
+    function loadSource(src) {
+      dirty = false;
+      const saved = src && src !== "draft" ? trips.find(t => t.id === src) : null;
+      if (saved) {
+        work = { source: saved.id, name: saved.name || "", destination: saved.destination || "", events: (saved.events || []).slice() };
+      } else {
+        const d = lsGet(DRAFT_KEY, null);
+        const hasDraft = d && Array.isArray(d.events) && d.events.length;
+        if (!hasDraft && src !== "draft" && trips.length) return loadSource(trips[0].id);   // newest saved trip
+        work = { source: "draft", name: (d && d.name) || "", destination: (d && d.city) || "", events: hasDraft ? d.events.slice() : [] };
+      }
+      $("nameInput").value = work.name;
+      goToFirstEvent();
+    }
+
+    function goToFirstEvent() {
+      const first = sortedEvents().find(e => e.date);
+      const base = first ? parseKey(first.date) : new Date();
+      viewDate = new Date(base.getFullYear(), base.getMonth(), 1);
+    }
+
+    function persistDraft() {
+      const d = lsGet(DRAFT_KEY, {}) || {};
+      d.events = work.events;
+      d.name = work.name;
+      lsSet(DRAFT_KEY, d);
+    }
+
+    // ---------------- Rendering ----------------
+    function buildPicker() {
+      const sel = $("tripPicker");
+      sel.replaceChildren();
+      const add = (value, label) => { const o = document.createElement("option"); o.value = value; o.textContent = label; sel.appendChild(o); };
+      const d = lsGet(DRAFT_KEY, null);
+      const draftHasEvents = d && Array.isArray(d.events) && d.events.length;
+      if (draftHasEvents || work.source === "draft") add("draft", "Current trip (draft)");
+      trips.forEach(t => add(t.id, `${t.name || t.destination || "Untitled"} (${(t.events || []).length})`));
+      sel.value = work.source;
+      sel.hidden = sel.options.length < 2;
+    }
+
+    function updateControls() {
+      const isDraft = work.source === "draft";
+      const n = work.events.length;
+      $("calTitle").textContent = work.name || (work.destination ? work.destination + " trip" : "My Itinerary");
+
+      const dates = work.events.map(e => e.date).filter(Boolean).sort();
+      const total = work.events.reduce((s, e) => s + (e.price ?? 0), 0);
+      const missing = work.events.some(e => e.price === null || e.price === undefined);
+      const parts = [`${n} event${n === 1 ? "" : "s"}`];
+      if (dates.length) parts.push(dates[0] === dates[dates.length - 1] ? shortDay(dates[0]) : `${shortDay(dates[0])} – ${shortDay(dates[dates.length - 1])}`);
+      parts.push(`${money(total)}${missing ? "+" : ""} est.`);
+      if (isDraft) parts.push("not saved yet");
+      else if (dirty) parts.push("unsaved changes");
+      $("calSub").textContent = parts.join(" · ");
+
+      const save = $("saveBtn");
+      save.textContent = isDraft ? "Save to My Trips" : "Save Changes";
+      save.disabled = isDraft ? n === 0 : !dirty;
+      $("editLink").href = isDraft ? "homepage.html?resume=1#trip" : "homepage.html?edit=" + encodeURIComponent(work.source) + "#trip";
+	  }
+
+    function renderCalendar() {
+      const y = viewDate.getFullYear(), m = viewDate.getMonth();
+      $("monthLabel").textContent = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+      const byDay = {};
+      work.events.forEach(e => { if (e.date) (byDay[e.date] = byDay[e.date] || []).push(e); });
+
+      const offset = new Date(y, m, 1).getDay();
+      const days = new Date(y, m + 1, 0).getDate();
+      const now = new Date();
+      const todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const grid = $("calGrid");
+      grid.replaceChildren();
+      const blank = () => { const c = document.createElement("div"); c.className = "cal-cell blank"; grid.appendChild(c); };
+      for (let i = 0; i < offset; i++) blank();
+
+      for (let d = 1; d <= days; d++) {
+        const key = keyOf(y, m, d);
+        const cell = document.createElement("div");
+        cell.className = "cal-cell" + (key === todayKey ? " today" : "");
+        const num = document.createElement("span");
+        num.className = "cal-day";
+        num.textContent = d;
+        cell.appendChild(num);
+
+        const list = byDay[key] || [];
+        list.slice(0, 3).forEach(e => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "cal-chip " + catClass(e);
+          chip.textContent = e.name;
+          chip.title = `${e.name} — ${e.venue || ""}`;
+          chip.addEventListener("click", () => focusAgenda(e.id));
+          cell.appendChild(chip);
+        });
+        if (list.length > 3) {
+          const more = document.createElement("button");
+          more.type = "button";
+          more.className = "cal-more";
+          more.textContent = `+${list.length - 3} more`;
+          more.addEventListener("click", () => focusAgenda(list[3].id));
+          cell.appendChild(more);
+        }
+        grid.appendChild(cell);
+      }
+      for (let i = 0; i < (7 - ((offset + days) % 7)) % 7; i++) blank();
+    }
+
+    function renderAgenda() {
+      const list = $("agendaList");
+      list.replaceChildren();
+      const events = sortedEvents();
+      if (!events.length) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "No events in this itinerary yet.";
+        const a = document.createElement("a");
+        a.className = "btn btn-primary";
+        a.href = "homepage.html#events";
+        a.textContent = "Find Events";
+        li.append(document.createElement("br"), a);
+        list.appendChild(li);
+        return;
+      }
+      events.forEach(e => {
+        const li = document.createElement("li");
+        li.className = "agenda-item";
+        li.dataset.id = e.id;
+
+        const box = document.createElement("div");
+        box.className = "agenda-date " + catClass(e);
+        const mon = document.createElement("span");
+        const day = document.createElement("strong");
+        if (e.date) {
+          const dt = parseKey(e.date);
+          mon.textContent = dt.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
+          day.textContent = dt.getDate();
+        } else { mon.textContent = "TBD"; day.textContent = "–"; }
+        box.append(mon, day);
+
+        const body = document.createElement("div");
+        const h = document.createElement("h4");
+        h.textContent = e.name;
+        const where = document.createElement("p");
+        where.textContent = [e.venue, e.location].filter(Boolean).join(" · ");
+        const price = document.createElement("p");
+        price.textContent = (e.price === null || e.price === undefined) ? "Price unavailable"
+          : new Intl.NumberFormat("en-US", { style: "currency", currency: e.currency || "USD" }).format(e.price) + " starting";
+
+        const acts = document.createElement("div");
+        acts.className = "agenda-actions";
+        if (e.url && /^https?:\/\//i.test(e.url)) {
+          const t = document.createElement("a");
+          t.className = "btn btn-outline btn-sm";
+          t.href = e.url; t.target = "_blank"; t.rel = "noopener";
+          t.textContent = "Tickets";
+          acts.appendChild(t);
+        }
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "btn btn-danger btn-sm";
+        rm.textContent = "Remove";
+        rm.addEventListener("click", () => removeEvent(e.id));
+        acts.appendChild(rm);
+
+        body.append(h, where, price, acts);
+        li.append(box, body);
+        list.appendChild(li);
+      });
+    }
+
+    function focusAgenda(id) {
+      const li = [...document.querySelectorAll(".agenda-item")].find(x => x.dataset.id === id);
+      if (!li) return;
+      li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      li.classList.add("flash");
+      setTimeout(() => li.classList.remove("flash"), 1600);
+    }
+
+    function renderAll() {
+      updateControls();
+      renderCalendar();
+      renderAgenda();
+    }
+
+    // ---------------- Editing ----------------
+    function removeEvent(id) {
+      work.events = work.events.filter(e => e.id !== id);
+      if (work.source === "draft") persistDraft();
+      else { dirty = true; toast("Removed. Save changes to keep it."); }
+      renderAll();
+    }
+
+    $("nameInput").addEventListener("input", e => {
+      work.name = e.target.value.trim();
+      if (work.source === "draft") persistDraft(); else dirty = true;
+      updateControls();
+    });
+
+    function saveCurrent() {
+      const isDraft = work.source === "draft";
+      if (!work.events.length) return;
+      if (!user) {                                       // guests: log in first, the draft is kept
+        location.href = "login.html?next=itinerary.html";
+        return;
+      }
+      const dates = work.events.map(e => e.date).filter(Boolean).sort();
+      const fields = {
+        name: work.name || (work.destination ? work.destination + " trip" : "Untitled itinerary"),
+        destination: work.destination || "",
+        events: work.events,
+        total: work.events.reduce((s, e) => s + (e.price ?? 0), 0),
+        date: dates[0] || "",
+        updated: new Date().toISOString()
+      };
+
+      // A draft that came from "Edit" on a saved trip updates that trip instead of duplicating it.
+      const d = lsGet(DRAFT_KEY, {}) || {};
+      const targetId = isDraft ? d.editingId : work.source;
+      let trip = trips.find(t => t.id === targetId);
+      if (trip) Object.assign(trip, fields);
+      else {
+        trip = { id: "t_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: fields.updated, ...fields };
+        trips.unshift(trip);
+      }
+      if (!lsSet(tripsKey(user.id), trips)) { toast("Couldn't save. Check that browser storage is enabled."); return; }
+
+      if (isDraft) { d.editingId = trip.id; d.name = fields.name; lsSet(DRAFT_KEY, d); }
+      work.source = trip.id;
+      work.name = fields.name;
+      dirty = false;
+      $("nameInput").value = fields.name;
+      history.replaceState(null, "", "itinerary.html?id=" + encodeURIComponent(trip.id));
+      buildPicker();
+      renderAll();
+      toast("Itinerary saved to your profile");
+    }
+
+    $("saveBtn").addEventListener("click", saveCurrent);
+
+    // ---------------- Navigation ----------------
+    $("prevMonth").addEventListener("click", () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1); renderCalendar(); });
+    $("nextMonth").addEventListener("click", () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1); renderCalendar(); });
+    $("firstEventBtn").addEventListener("click", () => { goToFirstEvent(); renderCalendar(); });
+
+    $("tripPicker").addEventListener("change", e => {
+      if (dirty && !confirm("You have unsaved changes to this itinerary. Switch anyway?")) { e.target.value = work.source; return; }
+      loadSource(e.target.value);
+      history.replaceState(null, "", "itinerary.html?id=" + encodeURIComponent(work.source));
+      renderAll();
+    });
+
+    window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+   const requested = new URLSearchParams(location.search).get("id");
+    if (requested && requested !== "draft" && !user) {
+      location.replace("login.html?next=itinerary.html");     // saved itineraries need an account
+    } else {
+      loadSource(requested);
+      if (requested && requested !== "draft" && work.source !== requested) {
+        toast("That itinerary no longer exists. It may have been deleted from your profile.");
+        history.replaceState(null, "", "itinerary.html");
+      }
+      buildPicker();
+      renderAll();
+    }
+
+    // ---------------- Stay in sync with the profile ----------------
+    // If an itinerary is deleted on the profile page (another tab, or Back to this page), drop it here too.
+    function refreshFromStorage() {
+      if (!user || !work) return;
+      trips = lsGet(tripsKey(user.id), []);
+      purgeOrphanDraft();
+      const d = lsGet(DRAFT_KEY, null);
+      const draftAlive = d && Array.isArray(d.events) && d.events.length;
+      const stale = work.source === "draft"
+        ? !draftAlive && work.events.length > 0
+        : !trips.some(t => t.id === work.source);
+      if (stale) {
+        if (work.source !== "draft") toast("That itinerary was deleted from your profile.");
+        loadSource(null);                                      // newest saved itinerary, or the current trip
+        history.replaceState(null, "", "itinerary.html");
+      }
+      buildPicker();
+      renderAll();
+    }
+    window.addEventListener("storage", e => {
+      if (e.key && (e.key.startsWith("gitlost_trips:") || e.key === DRAFT_KEY)) refreshFromStorage();
+    });
+    window.addEventListener("pageshow", e => { if (e.persisted) refreshFromStorage(); });   // browser Back/Forward cache
+  </script>
+</body>
+</html>

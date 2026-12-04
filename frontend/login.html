@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gitlost | Log In or Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="logo-mark"><span class="sun"></span></div>
+      <div class="brand-text"><h1>Gitlost</h1><span>Find Events. Plan Adventures.</span></div>
+    </a>
+
+    <div class="header-actions"><a class="header-login" href="index.html">Back</a></div>
+  </header>
+
+  <main class="auth">
+    <section class="auth-card">
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="auth-intro" id="authIntro">Log in to access your saved itineraries and trips.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" role="tab" id="tabLogin" aria-selected="true" aria-controls="loginForm">Log In</button>
+        <button type="button" class="auth-tab" role="tab" id="tabRegister" aria-selected="false" aria-controls="registerForm">Create Account</button>
+      </div>
+
+      <!-- LOG IN -->
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+            <button type="button" class="pw-toggle" data-target="loginPassword">Show</button>
+          </div>
+          <div class="field-error"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="rememberMe"> Keep me logged in on this device</label>
+        <button class="auth-submit" type="submit">Log In</button>
+        <p class="form-status" role="status"></p>
+        <div class="auth-footer">New to Gitlost? <button type="button" data-switch="register">Create an account</button></div>
+      </form>
+
+      <!-- REGISTER -->
+      <form class="auth-form" id="registerForm" novalidate hidden>
+        <div class="field">
+          <label for="regName">Full name</label>
+          <input id="regName" type="text" autocomplete="name" placeholder="Jane Explorer">
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="regCity">Home city <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <input id="regCity" type="text" autocomplete="address-level2" placeholder="e.g. Nashville">
+          <div class="field-error"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <div class="pw-wrap">
+              <input id="regPassword" type="password" autocomplete="new-password" placeholder="8+ characters">
+              <button type="button" class="pw-toggle" data-target="regPassword">Show</button>
+            </div>
+            <div class="strength" id="strength" data-level="0"><span></span><span></span><span></span><span></span></div>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="regConfirm">Confirm password</label>
+            <input id="regConfirm" type="password" autocomplete="new-password" placeholder="Repeat password">
+            <div class="field-error"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check" style="margin-bottom:0"><input type="checkbox" id="regTerms"> <span>I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</span></label>
+          <div class="field-error"></div>
+        </div>
+        <button class="auth-submit" type="submit">Create Account</button>
+        <p class="form-status" role="status"></p>
+        <div class="auth-footer">Already have an account? <button type="button" data-switch="login">Log in</button></div>
+      </form>
+    </section>
+  </main>
+
+  <footer><div><strong>Gitlost</strong> &nbsp; Explore. Plan. Experience.</div></footer>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Client-side account storage.
+    // The Flask backend has no user endpoints yet, so accounts live in
+    // this browser's localStorage. Passwords are never stored in plain
+    // text: each is salted and hashed with PBKDF2 (Web Crypto).
+    // To move to a real backend later, replace findUser / createUser /
+    // verifyLogin and keep the rest of the page as is.
+    // ------------------------------------------------------------------
+    const USERS_KEY = "gitlost_users";
+    const SESSION_KEY = "gitlost_session";
+
+    function readJSON(store, key, fallback) {
+      try { const raw = store.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    }
+    function writeJSON(store, key, value) {
+      try { store.setItem(key, JSON.stringify(value)); return true; }
+      catch { return false; }
+    }
+    const getUsers = () => readJSON(localStorage, USERS_KEY, {});
+    const normEmail = e => e.trim().toLowerCase();
+
+    function toB64(bytes) { return btoa(String.fromCharCode(...bytes)); }
+    function fromB64(str) { return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
+
+    async function hashPassword(password, saltB64) {
+      if (!window.crypto || !crypto.subtle) throw new Error("Secure storage isn't available in this browser context. Open the site via http://localhost.");
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: fromB64(saltB64), iterations: 150000, hash: "SHA-256" }, key, 256);
+      return toB64(new Uint8Array(bits));
+    }
+
+    function setSession(email, remember) {
+      try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
+      try { (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, email); } catch {}
+    }
+    function currentSession() {
+      try { return localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY); }
+      catch { return null; }
+    }
+
+    // Only allow redirects to local pages.
+    function nextPage() {
+      const next = new URLSearchParams(location.search).get("next") || "";
+      return /^[a-z0-9_-]+\.html$/i.test(next) ? next : "profile.html";
+    }
+
+    // ---------------- UI helpers ----------------
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const authTitle = document.getElementById("authTitle");
+    const authIntro = document.getElementById("authIntro");
+
+    function showMode(mode) {
+      const isLogin = mode === "login";
+      loginForm.hidden = !isLogin;
+      registerForm.hidden = isLogin;
+      tabLogin.classList.toggle("active", isLogin);
+      tabRegister.classList.toggle("active", !isLogin);
+      tabLogin.setAttribute("aria-selected", isLogin);
+      tabRegister.setAttribute("aria-selected", !isLogin);
+      authTitle.textContent = isLogin ? "Welcome back" : "Start exploring";
+      authIntro.textContent = isLogin
+        ? "Log in to access your saved itineraries and trips."
+        : "Create a free account to save trips and plan your next adventure.";
+      history.replaceState(null, "", isLogin ? location.pathname + location.search : "#register");
+    }
+    tabLogin.addEventListener("click", () => showMode("login"));
+    tabRegister.addEventListener("click", () => showMode("register"));
+    document.querySelectorAll("[data-switch]").forEach(b =>
+      b.addEventListener("click", () => showMode(b.dataset.switch)));
+    if (location.hash === "#register") showMode("register");
+
+    document.querySelectorAll(".pw-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+      });
+    });
+
+    function setError(input, message) {
+      const field = input.closest(".field");
+      field.classList.toggle("invalid", Boolean(message));
+      field.querySelector(".field-error").textContent = message || "";
+      return !message;
+    }
+    function status(form, message, ok = false) {
+      const el = form.querySelector(".form-status");
+      el.textContent = message;
+      el.classList.toggle("ok", ok);
+    }
+
+    function passwordScore(pw) {
+      let s = 0;
+      if (pw.length >= 8) s++;
+      if (pw.length >= 12) s++;
+      if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+      if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
+      return pw ? Math.max(1, s) : 0;
+    }
+    document.getElementById("regPassword").addEventListener("input", e => {
+      document.getElementById("strength").dataset.level = passwordScore(e.target.value);
+    });
+
+    const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+    // ---------------- Log in ----------------
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail");
+      const password = document.getElementById("loginPassword");
+      const btn = loginForm.querySelector(".auth-submit");
+      status(loginForm, "");
+
+      const a = setError(email, emailOk(email.value.trim()) ? "" : "Enter a valid email address.");
+      const b = setError(password, password.value ? "" : "Enter your password.");
+      if (!a || !b) return;
+
+      btn.disabled = true;
+      try {
+        const user = getUsers()[normEmail(email.value)];
+        // Same message for unknown email and wrong password.
+        const hash = user ? await hashPassword(password.value, user.salt) : null;
+        if (!user || hash !== user.hash) {
+          status(loginForm, "Incorrect email or password.");
+          return;
+        }
+        const users = getUsers();
+        users[user.email].lastLogin = new Date().toISOString();
+        users[user.email].loginCount = (users[user.email].loginCount || 0) + 1;
+        writeJSON(localStorage, USERS_KEY, users);
+        setSession(user.email, document.getElementById("rememberMe").checked);
+        status(loginForm, "Logged in. Redirecting…", true);
+        location.href = nextPage();
+      } catch (err) {
+        status(loginForm, err.message || "Something went wrong. Please try again.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ---------------- Register ----------------
+    registerForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = document.getElementById("regName");
+      const email = document.getElementById("regEmail");
+      const city = document.getElementById("regCity");
+      const password = document.getElementById("regPassword");
+      const confirm = document.getElementById("regConfirm");
+      const terms = document.getElementById("regTerms");
+      const btn = registerForm.querySelector(".auth-submit");
+      status(registerForm, "");
+
+      const users = getUsers();
+      const key = normEmail(email.value);
+      const checks = [
+        setError(name, name.value.trim().length >= 2 ? "" : "Please enter your name."),
+        setError(email, !emailOk(key) ? "Enter a valid email address." : users[key] ? "An account with this email already exists." : ""),
+        setError(city, city.value.length <= 60 ? "" : "Keep it under 60 characters."),
+        setError(password, password.value.length >= 8 ? "" : "Use at least 8 characters."),
+        setError(confirm, confirm.value === password.value ? "" : "Passwords don't match."),
+        setError(terms, terms.checked ? "" : "You need to accept the terms to continue.")
+      ];
+      if (checks.includes(false)) return;
+
+      btn.disabled = true;
+      try {
+        const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+        const now = new Date().toISOString();
+        users[key] = {
+          id: "u_" + toB64(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, ""),
+          name: name.value.trim(),
+          email: key,
+          city: city.value.trim(),
+          bio: "",
+          interests: [],
+          salt,
+          hash: await hashPassword(password.value, salt),
+          joined: now,
+          lastLogin: now,
+          loginCount: 1
+        };
+        if (!writeJSON(localStorage, USERS_KEY, users)) throw new Error("Couldn't save your account. Check that browser storage is enabled.");
+        setSession(key, false);
+        status(registerForm, "Account created. Redirecting…", true);
+        location.href = nextPage();
+      } catch (err) {
+        status(registerForm, err.message || "Something went wrong. Please try again.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Clear a field's error as soon as the user edits it.
+    document.querySelectorAll(".field input").forEach(i =>
+      i.addEventListener("input", () => i.closest(".field").classList.remove("invalid")));
+  </script>
+</body>
+</html>

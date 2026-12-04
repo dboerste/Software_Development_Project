@@ -5,31 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gitlost | Start Exploring</title>
   <link rel="stylesheet" href="style.css">
-  <style>
-    .landing {min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:60px 20px;background:linear-gradient(135deg,#e9f4ff,#f7fafc 65%)}
-    .landing-card {width:min(100%,700px);text-align:center;background:white;border:1px solid #dbe4ee;border-radius:24px;padding:clamp(28px,6vw,65px);box-shadow:0 16px 40px rgba(30,55,80,.12)}
-    .landing-card h2 {font-size:clamp(30px,5vw,48px);color:#0f2744;margin-bottom:14px}
-    .landing-card p {color:#6c7a8c;line-height:1.6;margin-bottom:28px}
-    .landing-form {display:flex;gap:10px;flex-wrap:wrap}
-    .landing-form input {flex:1;min-width:190px;border:1px solid #dbe4ee;border-radius:10px;padding:15px;font:inherit}
-    .landing-form button,.login-link {border:0;border-radius:10px;background:#0f7dd8;color:white;padding:15px 25px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-    .landing-form button:hover,.login-link:hover {background:#0b65b0}
-    .search-label {display:block;text-align:left;color:#16243a;font-weight:600;margin:0 0 9px}
-    .login-prompt {margin-top:30px;padding-top:25px;border-top:1px solid #dbe4ee}
-    .login-prompt p {margin-bottom:14px}
-    .login-link {background:#0f2744}
-    .login-link:hover {background:#183c65}
-    .header-login {background:#0f7dd8;color:white;text-decoration:none;padding:10px 18px;border-radius:9px;font-weight:600}
-    .header-login:hover {background:#0b65b0}
-    @media(max-width:540px){.landing-form{flex-direction:column}.landing-form input{min-width:0}.header-login{padding:8px 12px}}
-  </style>
 </head>
 <body>
   <header>
     <div class="brand"><div class="logo-mark"><span class="sun"></span></div><div class="brand-text"><h1>Gitlost</h1><span>Find Events. Plan Adventures.</span></div></div>
-    <nav><a href="home.html" class="active">Home</a><a href="index.html">Explore</a></nav>
-    <div class="header-actions"><a class="header-login" href="login.html">Log In</a></div>
-  </header>
+	
+	</header>
   <main class="landing">
     <section class="landing-card">
       <h2>Where will you go next?</h2>
@@ -44,7 +25,7 @@
           aria-label="Destination city" 
           autocomplete="address-level2" 
           required autofocus>
-        <button type="submit">Explore Events</button>
+        <button type="submit">Explore as a Guest</button>
       </form>
       <div class="login-prompt">
         <p>Already planned a trip? Log in to access your saved itineraries.</p>
@@ -53,5 +34,28 @@
     </section>
   </main>
   <footer><div><strong>Gitlost</strong> &nbsp; Explore. Plan. Experience.</div></footer>
+   <script>
+    // Show the logged-in state (accounts are created in login.html).
+    (function () {
+      let user = null;
+      try {
+        const email = localStorage.getItem("gitlost_session") || sessionStorage.getItem("gitlost_session");
+        user = email ? (JSON.parse(localStorage.getItem("gitlost_users") || "{}")[email] || null) : null;
+      } catch {}
+      if (!user) return;
+      const initials = user.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+      const auth = document.getElementById("headerAuth");
+      auth.className = "header-avatar";
+      auth.href = "profile.html";
+      auth.title = user.name;
+      auth.textContent = initials;
+      document.getElementById("navProfile").hidden = false;
+      document.getElementById("promptText").textContent = "Welcome back, " + user.name.split(" ")[0] + "! Your saved itineraries are waiting.";
+      const link = document.getElementById("promptLink");
+      link.href = "profile.html#trips";
+      link.textContent = "Go to My Trips";
+      document.getElementById("signupRow").hidden = true;
+    })();
+  </script>
 </body>
 </html>
